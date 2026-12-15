@@ -176,7 +176,7 @@
 |------|------|---------|------|---------|
 | ⭐ SS-ID | 1000Mbps | ¥20 ~ ¥85 | 追求线路质量 / 新疆地区用户 / 流媒体重度用户 / 中等流量需求 | [进入官网 →](airports/entry/ss-id.md) |
 | ⭐ 一枝红杏 | 1000 Mbps | ¥99 ~ ¥499 | 年付锁定低价 / 长期用户 | [进入官网 →](airports/entry/yizhihongxing.md) |
-| ⭐ 仙路湾 | 120Mbps | ¥0 ~ ¥200 | 跨境电商/外贸运营 / 海外社媒多账号管理 / 低价会员起步 | [进入官网 →](airports/entry/xianluwan.md) |
+| ⭐ 仙路湾 | 120Mbps | ¥9.9 ~ ¥200 | 跨境电商/外贸运营 / 海外社媒多账号管理 / 低价会员起步 | [进入官网 →](airports/entry/xianluwan.md) |
 | ⭐ 瑶瑶领先 | 600 Mbps | ¥9.9 ~ ¥19.8 | 预算 ¥10/月以内 / 刷视频为主 | [进入官网 →](airports/entry/yaoyaolingxian.md) |
 | ⭐ 自由猫 | 1000Mbps | ¥8 ~ ¥439 | 预算敏感 / 流媒体爱好者 / AI工具用户 / 备用方案 | [进入官网 →](airports/entry/freecat.md) |
 | BoostNet | 1000Mbps | ¥200 ~ ¥388 | 企业/团队使用（30台套餐）/ 年付锁定低价 | [进入官网 →](airports/entry/boostnet.md) |
