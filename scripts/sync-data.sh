@@ -100,17 +100,25 @@ with open('$DATA_DIR/airports.json') as f:
 with open('$DATA_DIR/servers.json') as f:
     servers = json.load(f)
 
+import json, re as _re
+
+def _price_num(v):
+    m = _re.search(r'[\d,]+(?:\.[\d]+)?', str(v)) if v not in (None, '') else None
+    return float(m.group().replace(',', '')) if m else None
+
+_all_prices = [
+    n
+    for a in airports['data']
+    for p in a['plans']
+    for n in [_price_num(p.get('price'))]
+    if n is not None
+]
 stats = {
     'updated_at': '$TIMESTAMP',
     'airport_count': airports['total'],
     'server_count': servers['total'],
     'featured_count': sum(1 for a in airports['data'] if a.get('is_featured')),
-    'min_price': min(
-        float(p['price']) 
-        for a in airports['data'] 
-        for p in a['plans'] 
-        if p['price']
-    )
+    'min_price': min(_all_prices) if _all_prices else 0
 }
 with open('$DATA_DIR/stats.json', 'w') as f:
     json.dump(stats, f, ensure_ascii=False)

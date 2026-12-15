@@ -93,21 +93,30 @@ def parse_traffic_gb(text):
     return gb
 
 
+def price_num(v):
+    """价格字段转数字：'一次性¥168.00'->168.0, '¥25.00'->25.0, '1,280'->1280.0；无数字返回 None
+    (2026-12-15 修: 上游新增一次性套餐价格'一次性¥168.00'，裸 float() 直接炸掉整个同步)"""
+    if v in (None, ""):
+        return None
+    m = re.search(r"[\d,]+(?:\.\d+)?", str(v))
+    return float(m.group().replace(",", "")) if m else None
+
+
 def per_gb(plan):
     """月付套餐的每GB单价；非月付返回 None（避免季/年付流量口径误导）"""
     if plan.get("duration") != "月":
         return None
     gb = parse_traffic_gb(plan.get("traffic"))
-    price = plan.get("price")
-    if not gb or not price:
+    pn = price_num(plan.get("price"))
+    if not gb or not pn:
         return None
-    return round(float(price) / gb, 3)
+    return round(pn / gb, 3)
 
 
 def sort_key(p):
     dur = p.get("duration", "")
     order = {"月": 0, "季": 1, "半年": 2, "年": 3, "一次性": 4, "长期": 5, "不限时": 6}
-    return (order.get(dur, 7), float(p.get("price", 0)))
+    return (order.get(dur, 7), price_num(p.get("price")) or 0)
 
 
 DEVICE_RE = re.compile(r"(?:支持|最多|允许|限制)\s*[^\s，,、]+?\s*(?:台|个)设备")
@@ -192,7 +201,7 @@ def build_plans_table(plans):
 
 def price_range(airport):
     plans = airport.get("plans") or []
-    prices = [float(p.get("price", 0)) for p in plans if p.get("price")]
+    prices = [n for n in (price_num(p.get("price")) for p in plans) if n]
     if not prices:
         return "-"
     fmt = lambda x: str(int(x)) if x == int(x) else str(x)
@@ -209,9 +218,9 @@ def value_analysis(airport):
     monthly = [p for p in period if p.get("duration") == "月"]
     lines = []
     # 最低入门价（排除 ¥0 体验套餐）
-    real = [p for p in period + lifetime if float(p.get("price", 0)) > 0]
+    real = [p for p in period + lifetime if (price_num(p.get("price")) or 0) > 0]
     if real:
-        cheap = min(real, key=lambda p: float(p.get("price", 0)))
+        cheap = min(real, key=lambda p: price_num(p.get("price")) or 0)
         lines.append(f"- **最低入门价**：¥{cheap.get('price')}（{cheap.get('name')}）")
     # 月付最划算（¥/G 最低）
     month_pg = [(p, per_gb(p)) for p in monthly]
@@ -223,7 +232,7 @@ def value_analysis(airport):
     if lifetime:
         life_pg = [(p, per_gb(p)) for p in lifetime if per_gb(p)]
         # 不限时套餐没有月口径，直接算总价/流量
-        life_ratio = [(p, float(p.get("price", 0)) / g) for p in lifetime
+        life_ratio = [(p, (price_num(p.get("price")) or 0) / g) for p in lifetime
                       for g in [parse_traffic_gb(p.get("traffic"))] if g]
         if life_ratio:
             bl = min(life_ratio, key=lambda x: x[1])
